@@ -5,10 +5,10 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, CheckCircle, Save } from "lucide-react";
+import { CalendarIcon, CheckCircle, Save, ClipboardCheck, Users } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -36,7 +36,6 @@ export default function TakeAttendance() {
       const studentList = data || [];
       setStudents(studentList);
 
-      // Load existing attendance for date
       const dateStr = format(date, "yyyy-MM-dd");
       const { data: existing } = await supabase
         .from("attendance")
@@ -53,8 +52,8 @@ export default function TakeAttendance() {
     fetchStudents();
   }, [user, classFilter, sectionFilter, date]);
 
-  const classes = [...new Set(students.map(s => s.class))];
-  const sections = [...new Set(students.map(s => s.section))];
+  const allClasses = [...new Set(students.map(s => s.class))];
+  const allSections = [...new Set(students.map(s => s.section))];
 
   const markAllPresent = () => {
     const map: Record<string, boolean> = {};
@@ -66,23 +65,17 @@ export default function TakeAttendance() {
     if (!user) return;
     setSaving(true);
     const dateStr = format(date, "yyyy-MM-dd");
-
-    // Delete existing for this date, then insert
     await supabase.from("attendance").delete().eq("date", dateStr).eq("user_id", user.id);
-
     const records = students.map(s => ({
-      user_id: user.id,
-      student_id: s.id,
-      date: dateStr,
+      user_id: user.id, student_id: s.id, date: dateStr,
       status: attendance[s.id] ? "present" : "absent",
     }));
-
     const { error } = await supabase.from("attendance").insert(records);
     setSaving(false);
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
     } else {
-      toast({ title: "Attendance saved!" });
+      toast({ title: "Attendance saved successfully!" });
     }
   };
 
@@ -91,12 +84,17 @@ export default function TakeAttendance() {
 
   return (
     <AppLayout title="Take Attendance">
-      <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+      <div className="space-y-6">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight">Mark Attendance</h2>
+          <p className="text-muted-foreground text-sm mt-1">Toggle each student's status and save</p>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 flex-wrap">
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="outline" className={cn("w-[200px] justify-start text-left font-normal")}>
-                <CalendarIcon className="mr-2 h-4 w-4" />
+              <Button variant="outline" className="w-[200px] justify-start text-left font-normal">
+                <CalendarIcon className="mr-2 h-4 w-4 text-primary" />
                 {format(date, "PPP")}
               </Button>
             </PopoverTrigger>
@@ -108,14 +106,14 @@ export default function TakeAttendance() {
             <SelectTrigger className="w-[140px]"><SelectValue placeholder="Class" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Classes</SelectItem>
-              {classes.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+              {allClasses.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={sectionFilter} onValueChange={setSectionFilter}>
             <SelectTrigger className="w-[140px]"><SelectValue placeholder="Section" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Sections</SelectItem>
-              {sections.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+              {allSections.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
             </SelectContent>
           </Select>
           <Button variant="outline" onClick={markAllPresent}>
@@ -123,26 +121,58 @@ export default function TakeAttendance() {
           </Button>
         </div>
 
-        <div className="flex items-center gap-4 text-sm">
-          <span className="text-success font-medium">Present: {presentCount}</span>
-          <span className="text-destructive font-medium">Absent: {absentCount}</span>
+        {/* Summary strip */}
+        <div className="flex items-center gap-6 px-4 py-3 rounded-xl bg-card shadow-card">
+          <div className="flex items-center gap-2">
+            <Users className="h-4 w-4 text-muted-foreground" />
+            <span className="text-sm font-medium">{students.length} Students</span>
+          </div>
+          <div className="h-4 w-px bg-border" />
+          <div className="flex items-center gap-1.5">
+            <div className="h-2.5 w-2.5 rounded-full bg-success" />
+            <span className="text-sm font-semibold text-success">{presentCount} Present</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <div className="h-2.5 w-2.5 rounded-full bg-destructive" />
+            <span className="text-sm font-semibold text-destructive">{absentCount} Absent</span>
+          </div>
         </div>
 
-        <div className="grid gap-2">
+        <div className="grid gap-2.5">
           {students.length === 0 ? (
-            <Card><CardContent className="py-8 text-center text-muted-foreground">No students found. Add students first.</CardContent></Card>
-          ) : students.map(student => (
-            <Card key={student.id} className={cn(
-              "transition-colors",
-              attendance[student.id] ? "border-success/30 bg-success/5" : "border-destructive/30 bg-destructive/5"
-            )}>
-              <CardContent className="flex items-center justify-between py-3 px-4">
-                <div>
-                  <p className="font-medium">{student.name}</p>
-                  <p className="text-sm text-muted-foreground">Class {student.class} - Section {student.section}</p>
+            <Card>
+              <CardContent className="py-12 text-center text-muted-foreground">
+                <ClipboardCheck className="h-10 w-10 mx-auto mb-3 text-muted-foreground/30" />
+                <p className="font-medium">No students found</p>
+                <p className="text-sm mt-1">Add students first to take attendance</p>
+              </CardContent>
+            </Card>
+          ) : students.map((student, i) => (
+            <Card
+              key={student.id}
+              className={cn(
+                "transition-all duration-200 border",
+                attendance[student.id] ? "attendance-present" : "attendance-absent"
+              )}
+            >
+              <CardContent className="flex items-center justify-between py-3.5 px-5">
+                <div className="flex items-center gap-3">
+                  <div className={cn(
+                    "h-9 w-9 rounded-full flex items-center justify-center text-sm font-bold",
+                    attendance[student.id] ? "bg-success/20 text-success" : "bg-destructive/20 text-destructive"
+                  )}>
+                    {student.name.charAt(0).toUpperCase()}
+                  </div>
+                  <div>
+                    <p className="font-semibold text-sm">{student.name}</p>
+                    <p className="text-xs text-muted-foreground">Class {student.class} · Section {student.section}</p>
+                  </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className={cn("text-sm font-medium", attendance[student.id] ? "text-success" : "text-destructive")}>
+                  <span className={cn(
+                    "text-xs font-bold uppercase tracking-wider",
+                    attendance[student.id] ? "text-success" : "text-destructive"
+                  )}>
                     {attendance[student.id] ? "Present" : "Absent"}
                   </span>
                   <Switch
@@ -156,9 +186,11 @@ export default function TakeAttendance() {
         </div>
 
         {students.length > 0 && (
-          <Button onClick={handleSave} disabled={saving} className="w-full sm:w-auto" size="lg">
-            <Save className="mr-2 h-4 w-4" />{saving ? "Saving..." : "Save Attendance"}
-          </Button>
+          <div className="sticky bottom-6">
+            <Button onClick={handleSave} disabled={saving} size="lg" className="w-full sm:w-auto">
+              <Save className="mr-2 h-4 w-4" />{saving ? "Saving..." : "Save Attendance"}
+            </Button>
+          </div>
         )}
       </div>
     </AppLayout>
