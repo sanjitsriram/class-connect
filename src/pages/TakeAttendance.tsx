@@ -84,17 +84,17 @@ export default function TakeAttendance() {
 
   return (
     <AppLayout title="Take Attendance">
-      <div className="space-y-6">
+      <div className="space-y-5">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Mark Attendance</h2>
-          <p className="text-muted-foreground text-sm mt-1">Toggle each student's status and save</p>
+          <h2 className="text-xl font-bold tracking-tight">Mark Attendance</h2>
+          <p className="text-muted-foreground text-sm mt-0.5">Toggle each student's status and save</p>
         </div>
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 flex-wrap">
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="outline" className="w-[200px] justify-start text-left font-normal">
-                <CalendarIcon className="mr-2 h-4 w-4 text-primary" />
+              <Button variant="outline" size="sm" className="w-[180px] justify-start text-left font-normal">
+                <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground" />
                 {format(date, "PPP")}
               </Button>
             </PopoverTrigger>
@@ -103,92 +103,89 @@ export default function TakeAttendance() {
             </PopoverContent>
           </Popover>
           <Select value={classFilter} onValueChange={setClassFilter}>
-            <SelectTrigger className="w-[140px]"><SelectValue placeholder="Class" /></SelectTrigger>
+            <SelectTrigger className="w-[130px] h-9"><SelectValue placeholder="Class" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Classes</SelectItem>
               {allClasses.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={sectionFilter} onValueChange={setSectionFilter}>
-            <SelectTrigger className="w-[140px]"><SelectValue placeholder="Section" /></SelectTrigger>
+            <SelectTrigger className="w-[130px] h-9"><SelectValue placeholder="Section" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Sections</SelectItem>
               {allSections.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Button variant="outline" onClick={markAllPresent}>
-            <CheckCircle className="mr-2 h-4 w-4" />Mark All Present
+          <Button variant="outline" size="sm" onClick={markAllPresent}>
+            <CheckCircle className="mr-1.5 h-3.5 w-3.5" />Mark All Present
           </Button>
         </div>
 
-        {/* Summary strip */}
-        <div className="flex items-center gap-6 px-4 py-3 rounded-xl bg-card shadow-card">
+        <div className="flex items-center gap-5 px-4 py-2.5 rounded-lg bg-muted/50 border text-sm">
           <div className="flex items-center gap-2">
-            <Users className="h-4 w-4 text-muted-foreground" />
-            <span className="text-sm font-medium">{students.length} Students</span>
+            <Users className="h-3.5 w-3.5 text-muted-foreground" />
+            <span className="font-medium">{students.length} Students</span>
           </div>
           <div className="h-4 w-px bg-border" />
           <div className="flex items-center gap-1.5">
-            <div className="h-2.5 w-2.5 rounded-full bg-success" />
-            <span className="text-sm font-semibold text-success">{presentCount} Present</span>
+            <div className="h-2 w-2 rounded-full bg-success" />
+            <span className="font-medium text-success">{presentCount} Present</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="h-2.5 w-2.5 rounded-full bg-destructive" />
-            <span className="text-sm font-semibold text-destructive">{absentCount} Absent</span>
+            <div className="h-2 w-2 rounded-full bg-destructive" />
+            <span className="font-medium text-destructive">{absentCount} Absent</span>
           </div>
         </div>
 
-        <div className="grid gap-2.5">
+        <div className="space-y-2">
           {students.length === 0 ? (
             <Card>
-              <CardContent className="py-12 text-center text-muted-foreground">
-                <ClipboardCheck className="h-10 w-10 mx-auto mb-3 text-muted-foreground/30" />
-                <p className="font-medium">No students found</p>
-                <p className="text-sm mt-1">Add students first to take attendance</p>
+              <CardContent className="py-16 text-center text-muted-foreground">
+                <ClipboardCheck className="h-8 w-8 mx-auto mb-2 text-muted-foreground/30" />
+                <p className="text-sm font-medium">No students found</p>
+                <p className="text-xs mt-1">Add students first to take attendance</p>
               </CardContent>
             </Card>
-          ) : students.map((student, i) => (
-            <Card
+          ) : students.map((student) => (
+            <div
               key={student.id}
               className={cn(
-                "transition-all duration-200 border",
+                "flex items-center justify-between py-3 px-4 rounded-lg border transition-colors",
                 attendance[student.id] ? "attendance-present" : "attendance-absent"
               )}
             >
-              <CardContent className="flex items-center justify-between py-3.5 px-5">
-                <div className="flex items-center gap-3">
-                  <div className={cn(
-                    "h-9 w-9 rounded-full flex items-center justify-center text-sm font-bold",
-                    attendance[student.id] ? "bg-success/20 text-success" : "bg-destructive/20 text-destructive"
-                  )}>
-                    {student.name.charAt(0).toUpperCase()}
-                  </div>
-                  <div>
-                    <p className="font-semibold text-sm">{student.name}</p>
-                    <p className="text-xs text-muted-foreground">Class {student.class} · Section {student.section}</p>
-                  </div>
+              <div className="flex items-center gap-3">
+                <div className={cn(
+                  "h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold",
+                  attendance[student.id] ? "bg-success/20 text-success" : "bg-destructive/20 text-destructive"
+                )}>
+                  {student.name.charAt(0).toUpperCase()}
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className={cn(
-                    "text-xs font-bold uppercase tracking-wider",
-                    attendance[student.id] ? "text-success" : "text-destructive"
-                  )}>
-                    {attendance[student.id] ? "Present" : "Absent"}
-                  </span>
-                  <Switch
-                    checked={attendance[student.id] || false}
-                    onCheckedChange={(checked) => setAttendance(prev => ({ ...prev, [student.id]: checked }))}
-                  />
+                <div>
+                  <p className="font-medium text-sm">{student.name}</p>
+                  <p className="text-xs text-muted-foreground">Class {student.class} · Section {student.section}</p>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className={cn(
+                  "text-[11px] font-semibold uppercase tracking-wider",
+                  attendance[student.id] ? "text-success" : "text-destructive"
+                )}>
+                  {attendance[student.id] ? "Present" : "Absent"}
+                </span>
+                <Switch
+                  checked={attendance[student.id] || false}
+                  onCheckedChange={(checked) => setAttendance(prev => ({ ...prev, [student.id]: checked }))}
+                />
+              </div>
+            </div>
           ))}
         </div>
 
         {students.length > 0 && (
-          <div className="sticky bottom-6">
-            <Button onClick={handleSave} disabled={saving} size="lg" className="w-full sm:w-auto">
-              <Save className="mr-2 h-4 w-4" />{saving ? "Saving..." : "Save Attendance"}
+          <div className="sticky bottom-4">
+            <Button onClick={handleSave} disabled={saving} className="w-full sm:w-auto">
+              <Save className="mr-1.5 h-4 w-4" />{saving ? "Saving..." : "Save Attendance"}
             </Button>
           </div>
         )}

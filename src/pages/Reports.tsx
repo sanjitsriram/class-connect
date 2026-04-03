@@ -68,46 +68,54 @@ export default function Reports() {
     URL.revokeObjectURL(url);
   };
 
+  const tooltipStyle = {
+    background: "hsl(var(--card))",
+    border: "1px solid hsl(var(--border))",
+    borderRadius: "8px",
+    fontSize: "12px",
+    color: "hsl(var(--foreground))",
+  };
+
   return (
     <AppLayout title="Reports">
-      <div className="space-y-6">
-        <div className="flex items-start justify-between">
+      <div className="space-y-5">
+        <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight">Attendance Reports</h2>
-            <p className="text-muted-foreground text-sm mt-1">Analyze attendance patterns and trends</p>
+            <h2 className="text-xl font-bold tracking-tight">Reports</h2>
+            <p className="text-muted-foreground text-sm mt-0.5">Analyze attendance patterns and trends</p>
           </div>
-          <Button variant="outline" onClick={handleExport}>
-            <Download className="mr-2 h-4 w-4" />Export CSV
+          <Button variant="outline" size="sm" onClick={handleExport}>
+            <Download className="mr-1.5 h-3.5 w-3.5" />Export CSV
           </Button>
         </div>
 
-        <Card className="overflow-hidden animate-float-in">
+        <Card className="overflow-hidden">
           <Table>
             <TableHeader>
-              <TableRow className="bg-muted/50">
-                <TableHead className="font-semibold">Name</TableHead>
-                <TableHead className="font-semibold">Class</TableHead>
-                <TableHead className="font-semibold">Section</TableHead>
-                <TableHead className="font-semibold text-center">Total Days</TableHead>
-                <TableHead className="font-semibold text-center">Present</TableHead>
-                <TableHead className="font-semibold text-center">Attendance</TableHead>
+              <TableRow>
+                <TableHead className="text-xs font-medium">Name</TableHead>
+                <TableHead className="text-xs font-medium">Class</TableHead>
+                <TableHead className="text-xs font-medium">Section</TableHead>
+                <TableHead className="text-xs font-medium text-center">Total</TableHead>
+                <TableHead className="text-xs font-medium text-center">Present</TableHead>
+                <TableHead className="text-xs font-medium text-center">Rate</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {reports.length === 0 ? (
-                <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-12">
+                <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-16">
                   <FileBarChart className="h-8 w-8 mx-auto mb-2 text-muted-foreground/30" />
-                  <p>No data available yet</p>
+                  <p className="text-sm">No data available yet</p>
                 </TableCell></TableRow>
               ) : reports.map(r => (
-                <TableRow key={r.id} className="hover:bg-muted/30 transition-colors">
-                  <TableCell className="font-medium">{r.name}</TableCell>
-                  <TableCell>{r.class}</TableCell>
-                  <TableCell>{r.section}</TableCell>
-                  <TableCell className="text-center">{r.totalDays}</TableCell>
-                  <TableCell className="text-center">{r.presentDays}</TableCell>
+                <TableRow key={r.id}>
+                  <TableCell className="font-medium text-sm">{r.name}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">{r.class}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">{r.section}</TableCell>
+                  <TableCell className="text-center text-sm">{r.totalDays}</TableCell>
+                  <TableCell className="text-center text-sm">{r.presentDays}</TableCell>
                   <TableCell className="text-center">
-                    <Badge variant={r.percentage < 75 ? "destructive" : r.percentage < 90 ? "warning" : "success"}>
+                    <Badge variant={r.percentage < 75 ? "destructive" : r.percentage < 90 ? "warning" : "success"} className="text-[11px]">
                       {r.percentage}%
                     </Badge>
                   </TableCell>
@@ -118,32 +126,18 @@ export default function Reports() {
         </Card>
 
         {classData.length > 0 && (
-          <Card className="animate-float-in-delay-1">
+          <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Class-Level Attendance</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">Class-Level Attendance</CardTitle>
             </CardHeader>
             <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
+              <ResponsiveContainer width="100%" height={280}>
                 <BarChart data={classData}>
-                  <defs>
-                    <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={1} />
-                      <stop offset="100%" stopColor="hsl(var(--primary-glow))" stopOpacity={0.8} />
-                    </linearGradient>
-                  </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
                   <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
                   <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} unit="%" tickLine={false} axisLine={false} />
-                  <Tooltip
-                    contentStyle={{
-                      background: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: "12px",
-                      boxShadow: "var(--shadow-float)",
-                      fontSize: "13px",
-                    }}
-                  />
-                  <Bar dataKey="percentage" fill="url(#barGrad)" radius={[8, 8, 0, 0]} name="Attendance %" />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Bar dataKey="percentage" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} name="Attendance %" />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
