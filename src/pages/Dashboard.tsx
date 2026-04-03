@@ -3,7 +3,7 @@ import { AppLayout } from "@/components/AppLayout";
 import { StatCard } from "@/components/StatCard";
 import { Users, CheckCircle, XCircle, TrendingUp } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, Area, AreaChart } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { format, subDays } from "date-fns";
@@ -67,43 +67,43 @@ export default function Dashboard() {
   const totalToday = todayPresent + todayAbsent;
   const attendancePercent = totalToday > 0 ? Math.round((todayPresent / totalToday) * 100) : 0;
 
+  const tooltipStyle = {
+    background: "hsl(var(--card))",
+    border: "1px solid hsl(var(--border))",
+    borderRadius: "8px",
+    fontSize: "12px",
+    color: "hsl(var(--foreground))",
+  };
+
   return (
     <AppLayout title="Dashboard">
-      <div className="space-y-8">
+      <div className="space-y-6">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Overview</h2>
-          <p className="text-muted-foreground text-sm mt-1">Track your school's attendance at a glance</p>
+          <h2 className="text-xl font-bold tracking-tight">Overview</h2>
+          <p className="text-muted-foreground text-sm mt-0.5">Track your school's attendance at a glance</p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <StatCard title="Total Students" value={totalStudents} icon={<Users className="h-5 w-5" />} className="animate-float-in" />
-          <StatCard title="Today's Attendance" value={`${attendancePercent}%`} icon={<TrendingUp className="h-5 w-5" />} variant="default" className="animate-float-in-delay-1" />
-          <StatCard title="Present Today" value={todayPresent} icon={<CheckCircle className="h-5 w-5" />} variant="success" className="animate-float-in-delay-2" />
-          <StatCard title="Absent Today" value={todayAbsent} icon={<XCircle className="h-5 w-5" />} variant="destructive" className="animate-float-in-delay-3" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCard title="Total Students" value={totalStudents} icon={<Users className="h-4 w-4" />} className="animate-float-in" />
+          <StatCard title="Today's Rate" value={`${attendancePercent}%`} icon={<TrendingUp className="h-4 w-4" />} variant="default" className="animate-float-in-delay-1" />
+          <StatCard title="Present" value={todayPresent} icon={<CheckCircle className="h-4 w-4" />} variant="success" className="animate-float-in-delay-2" />
+          <StatCard title="Absent" value={todayAbsent} icon={<XCircle className="h-4 w-4" />} variant="destructive" className="animate-float-in-delay-3" />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <Card className="animate-float-in-delay-3">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Weekly Attendance</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">Weekly Attendance</CardTitle>
             </CardHeader>
             <CardContent>
-              <ResponsiveContainer width="100%" height={280}>
+              <ResponsiveContainer width="100%" height={260}>
                 <BarChart data={weeklyData} barGap={4}>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
                   <XAxis dataKey="day" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
                   <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
-                  <Tooltip
-                    contentStyle={{
-                      background: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: "12px",
-                      boxShadow: "var(--shadow-float)",
-                      fontSize: "13px",
-                    }}
-                  />
-                  <Bar dataKey="present" fill="hsl(var(--success))" radius={[6, 6, 0, 0]} name="Present" />
-                  <Bar dataKey="absent" fill="hsl(var(--destructive))" radius={[6, 6, 0, 0]} name="Absent" />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Bar dataKey="present" fill="hsl(var(--success))" radius={[4, 4, 0, 0]} name="Present" />
+                  <Bar dataKey="absent" fill="hsl(var(--destructive))" radius={[4, 4, 0, 0]} name="Absent" />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -111,30 +111,22 @@ export default function Dashboard() {
 
           <Card className="animate-float-in-delay-4">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Monthly Overview</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">Monthly Trend</CardTitle>
             </CardHeader>
             <CardContent>
-              <ResponsiveContainer width="100%" height={280}>
+              <ResponsiveContainer width="100%" height={260}>
                 <AreaChart data={monthlyData}>
                   <defs>
                     <linearGradient id="colorPct" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.2} />
+                      <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.15} />
                       <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" vertical={false} />
                   <XAxis dataKey="date" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
                   <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} unit="%" tickLine={false} axisLine={false} />
-                  <Tooltip
-                    contentStyle={{
-                      background: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: "12px",
-                      boxShadow: "var(--shadow-float)",
-                      fontSize: "13px",
-                    }}
-                  />
-                  <Area type="monotone" dataKey="percentage" stroke="hsl(var(--primary))" strokeWidth={2.5} fill="url(#colorPct)" name="Attendance %" />
+                  <Tooltip contentStyle={tooltipStyle} />
+                  <Area type="monotone" dataKey="percentage" stroke="hsl(var(--primary))" strokeWidth={2} fill="url(#colorPct)" name="Attendance %" />
                 </AreaChart>
               </ResponsiveContainer>
             </CardContent>

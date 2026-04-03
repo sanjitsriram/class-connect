@@ -30,30 +30,30 @@ export function AppSidebar() {
   const { signOut } = useAuth();
 
   return (
-    <Sidebar collapsible="icon" className="border-none glass-sidebar">
-      <SidebarHeader className="p-4">
+    <Sidebar collapsible="icon" className="border-r border-sidebar-border bg-sidebar">
+      <SidebarHeader className="p-4 border-b border-sidebar-border">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sidebar-foreground/15 backdrop-blur-sm">
-            <GraduationCap className="h-5 w-5 text-sidebar-foreground" />
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+            <GraduationCap className="h-5 w-5" />
           </div>
           {!collapsed && (
-            <div className="animate-float-in">
-              <span className="font-bold text-lg text-sidebar-foreground tracking-tight">AttendTrack</span>
-              <p className="text-[11px] text-sidebar-foreground/60 font-medium">Attendance Manager</p>
+            <div>
+              <span className="font-bold text-[15px] text-sidebar-foreground tracking-tight">AttendTrack</span>
+              <p className="text-[11px] text-sidebar-muted font-medium">Attendance Manager</p>
             </div>
           )}
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="px-3">
+      <SidebarContent className="px-2 py-3">
         <SidebarGroup>
           {!collapsed && (
-            <p className="text-[10px] uppercase tracking-[0.15em] font-semibold text-sidebar-foreground/40 px-3 mb-2">
-              Navigation
+            <p className="text-[10px] uppercase tracking-[0.12em] font-semibold text-sidebar-muted px-3 mb-2">
+              Menu
             </p>
           )}
           <SidebarGroupContent>
-            <SidebarMenu className="space-y-1">
+            <SidebarMenu className="space-y-0.5">
               {navItems.map((item) => {
                 const isActive = location.pathname === item.url;
                 return (
@@ -62,13 +62,13 @@ export function AppSidebar() {
                       <NavLink
                         to={item.url}
                         end
-                        className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-foreground/10 transition-all duration-200 ${
-                          isActive ? "bg-sidebar-foreground/15 text-sidebar-foreground font-semibold shadow-sm backdrop-blur-sm" : ""
+                        className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent transition-colors text-[13px] ${
+                          isActive ? "bg-sidebar-accent text-sidebar-foreground font-medium" : ""
                         }`}
                         activeClassName=""
                       >
-                        <item.icon className="h-[18px] w-[18px] shrink-0" />
-                        {!collapsed && <span className="text-[13px]">{item.title}</span>}
+                        <item.icon className="h-4 w-4 shrink-0" />
+                        {!collapsed && <span>{item.title}</span>}
                       </NavLink>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -79,15 +79,15 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="px-3 pb-4">
+      <SidebarFooter className="px-2 pb-3 border-t border-sidebar-border pt-3">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               onClick={signOut}
-              className="flex items-center gap-3 px-3 py-2.5 text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-foreground/10 rounded-xl transition-all duration-200 cursor-pointer"
+              className="flex items-center gap-3 px-3 py-2 text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-accent rounded-lg transition-colors cursor-pointer text-[13px]"
             >
-              <LogOut className="h-[18px] w-[18px] shrink-0" />
-              {!collapsed && <span className="text-[13px]">Sign Out</span>}
+              <LogOut className="h-4 w-4 shrink-0" />
+              {!collapsed && <span>Sign Out</span>}
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

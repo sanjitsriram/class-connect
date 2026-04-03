@@ -65,83 +65,83 @@ export default function Students() {
 
   return (
     <AppLayout title="Students">
-      <div className="space-y-6">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight">Student Management</h2>
-          <p className="text-muted-foreground text-sm mt-1">Add, search and manage your students</p>
+      <div className="space-y-5">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-xl font-bold tracking-tight">Students</h2>
+            <p className="text-muted-foreground text-sm mt-0.5">{students.length} total students</p>
+          </div>
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm"><Plus className="h-4 w-4 mr-1.5" />Add Student</Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-md">
+              <DialogHeader><DialogTitle>Add New Student</DialogTitle></DialogHeader>
+              <form onSubmit={handleAdd} className="space-y-4 pt-2">
+                <div className="space-y-2">
+                  <Label className="text-sm">Full Name</Label>
+                  <Input value={name} onChange={e => setName(e.target.value)} placeholder="Enter student name" required />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-2">
+                    <Label className="text-sm">Class</Label>
+                    <Input value={studentClass} onChange={e => setStudentClass(e.target.value)} placeholder="e.g. 10" required />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-sm">Section</Label>
+                    <Input value={section} onChange={e => setSection(e.target.value)} placeholder="e.g. A" required />
+                  </div>
+                </div>
+                <Button type="submit" className="w-full">Add Student</Button>
+              </form>
+            </DialogContent>
+          </Dialog>
         </div>
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-          <div className="relative flex-1 max-w-sm">
+          <div className="relative flex-1 max-w-xs">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search students..." value={search} onChange={e => setSearch(e.target.value)} className="pl-10 h-10" />
+            <Input placeholder="Search students..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 h-9" />
           </div>
           <Select value={classFilter} onValueChange={setClassFilter}>
-            <SelectTrigger className="w-[140px]"><SelectValue placeholder="Class" /></SelectTrigger>
+            <SelectTrigger className="w-[130px] h-9"><SelectValue placeholder="Class" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Classes</SelectItem>
               {classes.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={sectionFilter} onValueChange={setSectionFilter}>
-            <SelectTrigger className="w-[140px]"><SelectValue placeholder="Section" /></SelectTrigger>
+            <SelectTrigger className="w-[130px] h-9"><SelectValue placeholder="Section" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Sections</SelectItem>
               {sections.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-            <DialogTrigger asChild>
-              <Button><UserPlus className="h-4 w-4 mr-2" />Add Student</Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-md">
-              <DialogHeader><DialogTitle className="text-lg">Add New Student</DialogTitle></DialogHeader>
-              <form onSubmit={handleAdd} className="space-y-4 pt-2">
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium">Full Name</Label>
-                  <Input value={name} onChange={e => setName(e.target.value)} placeholder="Enter student name" required className="h-10" />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium">Class</Label>
-                    <Input value={studentClass} onChange={e => setStudentClass(e.target.value)} placeholder="e.g. 10" required className="h-10" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium">Section</Label>
-                    <Input value={section} onChange={e => setSection(e.target.value)} placeholder="e.g. A" required className="h-10" />
-                  </div>
-                </div>
-                <Button type="submit" className="w-full" size="lg">Add Student</Button>
-              </form>
-            </DialogContent>
-          </Dialog>
         </div>
 
-        <Card className="overflow-hidden animate-float-in">
+        <Card className="overflow-hidden">
           <Table>
             <TableHeader>
-              <TableRow className="bg-muted/50">
-                <TableHead className="font-semibold">Name</TableHead>
-                <TableHead className="font-semibold">Class</TableHead>
-                <TableHead className="font-semibold">Section</TableHead>
-                <TableHead className="font-semibold">Status</TableHead>
+              <TableRow>
+                <TableHead className="text-xs font-medium">Name</TableHead>
+                <TableHead className="text-xs font-medium">Class</TableHead>
+                <TableHead className="text-xs font-medium">Section</TableHead>
+                <TableHead className="text-xs font-medium">Status</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {paginated.length === 0 ? (
-                <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground py-12">
-                  <div className="flex flex-col items-center gap-2">
-                    <UserPlus className="h-8 w-8 text-muted-foreground/40" />
-                    <p>No students found. Add your first student!</p>
-                  </div>
+                <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground py-16">
+                  <UserPlus className="h-8 w-8 mx-auto mb-2 text-muted-foreground/30" />
+                  <p className="text-sm">No students found</p>
                 </TableCell></TableRow>
-              ) : paginated.map((s, i) => (
-                <TableRow key={s.id} className="hover:bg-muted/30 transition-colors">
-                  <TableCell className="font-medium">{s.name}</TableCell>
-                  <TableCell>{s.class}</TableCell>
-                  <TableCell>{s.section}</TableCell>
+              ) : paginated.map((s) => (
+                <TableRow key={s.id}>
+                  <TableCell className="font-medium text-sm">{s.name}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">{s.class}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">{s.section}</TableCell>
                   <TableCell>
-                    <Badge variant={s.status === "active" ? "success" : "secondary"}>
+                    <Badge variant={s.status === "active" ? "success" : "secondary"} className="text-[11px]">
                       {s.status}
                     </Badge>
                   </TableCell>
@@ -152,10 +152,14 @@ export default function Students() {
         </Card>
 
         {totalPages > 1 && (
-          <div className="flex items-center justify-center gap-2">
-            <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage(p => p - 1)}>Previous</Button>
-            <span className="text-sm text-muted-foreground font-medium">Page {page + 1} of {totalPages}</span>
-            <Button variant="outline" size="sm" disabled={page >= totalPages - 1} onClick={() => setPage(p => p + 1)}>Next</Button>
+          <div className="flex items-center justify-between">
+            <p className="text-xs text-muted-foreground">
+              Showing {page * pageSize + 1}–{Math.min((page + 1) * pageSize, students.length)} of {students.length}
+            </p>
+            <div className="flex items-center gap-1">
+              <Button variant="outline" size="sm" disabled={page === 0} onClick={() => setPage(p => p - 1)}>Previous</Button>
+              <Button variant="outline" size="sm" disabled={page >= totalPages - 1} onClick={() => setPage(p => p + 1)}>Next</Button>
+            </div>
           </div>
         )}
       </div>
