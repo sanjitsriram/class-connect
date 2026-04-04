@@ -62,16 +62,16 @@ export default function AttendanceHistory() {
 
   return (
     <AppLayout title="History">
-      <div className="space-y-5">
+      <div className="space-y-6">
         <div>
-          <h2 className="text-xl font-bold tracking-tight">Attendance History</h2>
-          <p className="text-muted-foreground text-sm mt-0.5">View and edit past attendance records</p>
+          <h2 className="text-2xl font-bold tracking-tight">Attendance History</h2>
+          <p className="text-muted-foreground mt-1">View and edit past attendance records</p>
         </div>
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 flex-wrap">
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="outline" size="sm" className="w-[170px] justify-start text-left font-normal">
+              <Button variant="outline" className="w-[185px] justify-start text-left font-normal">
                 <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground" />
                 {format(startDate, "MMM dd, yyyy")}
               </Button>
@@ -80,10 +80,10 @@ export default function AttendanceHistory() {
               <Calendar mode="single" selected={startDate} onSelect={d => d && setStartDate(d)} className="p-3 pointer-events-auto" />
             </PopoverContent>
           </Popover>
-          <span className="text-muted-foreground text-xs font-medium">to</span>
+          <span className="text-muted-foreground text-xs font-semibold">to</span>
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="outline" size="sm" className="w-[170px] justify-start text-left font-normal">
+              <Button variant="outline" className="w-[185px] justify-start text-left font-normal">
                 <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground" />
                 {format(endDate, "MMM dd, yyyy")}
               </Button>
@@ -93,7 +93,7 @@ export default function AttendanceHistory() {
             </PopoverContent>
           </Popover>
           <Select value={classFilter} onValueChange={setClassFilter}>
-            <SelectTrigger className="w-[130px] h-9"><SelectValue placeholder="Class" /></SelectTrigger>
+            <SelectTrigger className="w-[140px]"><SelectValue placeholder="Class" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Classes</SelectItem>
               {classes.map(c => <SelectItem key={c as string} value={c as string}>{c}</SelectItem>)}
@@ -104,33 +104,41 @@ export default function AttendanceHistory() {
         <Card className="overflow-hidden">
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead className="text-xs font-medium">Date</TableHead>
-                <TableHead className="text-xs font-medium">Student</TableHead>
-                <TableHead className="text-xs font-medium">Class</TableHead>
-                <TableHead className="text-xs font-medium">Status</TableHead>
-                <TableHead className="w-[60px] text-xs font-medium">Edit</TableHead>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Date</TableHead>
+                <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Student</TableHead>
+                <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Class</TableHead>
+                <TableHead className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Status</TableHead>
+                <TableHead className="w-[60px] text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Edit</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {records.length === 0 ? (
-                <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-16">
-                  <History className="h-8 w-8 mx-auto mb-2 text-muted-foreground/30" />
-                  <p className="text-sm">No records found</p>
+                <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-20">
+                  <History className="h-10 w-10 mx-auto mb-3 text-muted-foreground/20" />
+                  <p className="font-medium">No records found</p>
+                  <p className="text-xs mt-1">Adjust filters or take attendance first</p>
                 </TableCell></TableRow>
               ) : records.map((r) => (
-                <TableRow key={r.id}>
-                  <TableCell className="text-sm">{format(new Date(r.date), "MMM dd, yyyy")}</TableCell>
-                  <TableCell className="font-medium text-sm">{r.students?.name || "Unknown"}</TableCell>
+                <TableRow key={r.id} className="group">
+                  <TableCell className="text-sm font-medium">{format(new Date(r.date), "MMM dd, yyyy")}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <div className="h-8 w-8 rounded-lg bg-primary/8 flex items-center justify-center text-[11px] font-bold text-primary">
+                        {r.students?.name?.charAt(0)?.toUpperCase()}
+                      </div>
+                      <span className="font-medium text-sm">{r.students?.name || "Unknown"}</span>
+                    </div>
+                  </TableCell>
                   <TableCell className="text-sm text-muted-foreground">{r.students?.class} · {r.students?.section}</TableCell>
                   <TableCell>
-                    <Badge variant={r.status === "present" ? "success" : "destructive"} className="text-[11px]">
+                    <Badge variant={r.status === "present" ? "success" : "destructive"}>
                       {r.status}
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <Button variant="ghost" size="icon" onClick={() => setEditRecord(r)} className="h-7 w-7">
-                      <Pencil className="h-3 w-3" />
+                    <Button variant="ghost" size="icon" onClick={() => setEditRecord(r)} className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Pencil className="h-3.5 w-3.5" />
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -141,25 +149,28 @@ export default function AttendanceHistory() {
 
         <Dialog open={!!editRecord} onOpenChange={() => setEditRecord(null)}>
           <DialogContent className="sm:max-w-xs">
-            <DialogHeader><DialogTitle className="text-base">Edit Attendance</DialogTitle></DialogHeader>
+            <DialogHeader><DialogTitle>Edit Attendance</DialogTitle></DialogHeader>
             {editRecord && (
-              <div className="space-y-4 pt-1">
+              <div className="space-y-5 pt-2">
                 <div className="text-center">
-                  <p className="font-medium text-sm">{editRecord.students?.name}</p>
-                  <p className="text-xs text-muted-foreground">{format(new Date(editRecord.date), "MMMM dd, yyyy")}</p>
+                  <div className="h-12 w-12 rounded-xl bg-primary/8 flex items-center justify-center text-sm font-bold text-primary mx-auto mb-3">
+                    {editRecord.students?.name?.charAt(0)?.toUpperCase()}
+                  </div>
+                  <p className="font-semibold">{editRecord.students?.name}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{format(new Date(editRecord.date), "MMMM dd, yyyy")}</p>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-3">
                   <Button
                     onClick={() => handleEditStatus("present")}
                     variant={editRecord.status === "present" ? "default" : "outline"}
-                    size="sm"
+                    className="h-11"
                   >
                     ✓ Present
                   </Button>
                   <Button
                     onClick={() => handleEditStatus("absent")}
                     variant={editRecord.status === "absent" ? "destructive" : "outline"}
-                    size="sm"
+                    className="h-11"
                   >
                     ✗ Absent
                   </Button>

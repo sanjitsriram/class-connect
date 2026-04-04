@@ -8,7 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Card, CardContent } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, CheckCircle, Save, ClipboardCheck, Users } from "lucide-react";
+import { CalendarIcon, CheckCircle, Save, ClipboardCheck, Users, UserX, UserCheck } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
@@ -75,25 +75,26 @@ export default function TakeAttendance() {
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
     } else {
-      toast({ title: "Attendance saved successfully!" });
+      toast({ title: "Attendance saved!", description: `${presentCount} present, ${absentCount} absent for ${format(date, "PPP")}` });
     }
   };
 
   const presentCount = Object.values(attendance).filter(Boolean).length;
   const absentCount = Object.values(attendance).filter(v => !v).length;
+  const totalPercent = students.length > 0 ? Math.round((presentCount / students.length) * 100) : 0;
 
   return (
     <AppLayout title="Take Attendance">
-      <div className="space-y-5">
+      <div className="space-y-6">
         <div>
-          <h2 className="text-xl font-bold tracking-tight">Mark Attendance</h2>
-          <p className="text-muted-foreground text-sm mt-0.5">Toggle each student's status and save</p>
+          <h2 className="text-2xl font-bold tracking-tight">Mark Attendance</h2>
+          <p className="text-muted-foreground mt-1">Toggle each student's status for the selected date</p>
         </div>
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 flex-wrap">
           <Popover>
             <PopoverTrigger asChild>
-              <Button variant="outline" size="sm" className="w-[180px] justify-start text-left font-normal">
+              <Button variant="outline" className="w-[200px] justify-start text-left font-normal">
                 <CalendarIcon className="mr-2 h-4 w-4 text-muted-foreground" />
                 {format(date, "PPP")}
               </Button>
@@ -103,46 +104,61 @@ export default function TakeAttendance() {
             </PopoverContent>
           </Popover>
           <Select value={classFilter} onValueChange={setClassFilter}>
-            <SelectTrigger className="w-[130px] h-9"><SelectValue placeholder="Class" /></SelectTrigger>
+            <SelectTrigger className="w-[140px]"><SelectValue placeholder="Class" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Classes</SelectItem>
               {allClasses.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={sectionFilter} onValueChange={setSectionFilter}>
-            <SelectTrigger className="w-[130px] h-9"><SelectValue placeholder="Section" /></SelectTrigger>
+            <SelectTrigger className="w-[140px]"><SelectValue placeholder="Section" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Sections</SelectItem>
               {allSections.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
             </SelectContent>
           </Select>
-          <Button variant="outline" size="sm" onClick={markAllPresent}>
-            <CheckCircle className="mr-1.5 h-3.5 w-3.5" />Mark All Present
+          <Button variant="outline" onClick={markAllPresent}>
+            <CheckCircle className="mr-2 h-4 w-4" />Mark All Present
           </Button>
         </div>
 
-        <div className="flex items-center gap-5 px-4 py-2.5 rounded-lg bg-muted/50 border text-sm">
-          <div className="flex items-center gap-2">
-            <Users className="h-3.5 w-3.5 text-muted-foreground" />
-            <span className="font-medium">{students.length} Students</span>
-          </div>
-          <div className="h-4 w-px bg-border" />
-          <div className="flex items-center gap-1.5">
-            <div className="h-2 w-2 rounded-full bg-success" />
-            <span className="font-medium text-success">{presentCount} Present</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <div className="h-2 w-2 rounded-full bg-destructive" />
-            <span className="font-medium text-destructive">{absentCount} Absent</span>
-          </div>
+        {/* Stats bar */}
+        <div className="grid grid-cols-3 gap-4">
+          <Card>
+            <CardContent className="py-4 px-5 flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-info-soft"><Users className="h-4 w-4 text-info" /></div>
+              <div>
+                <p className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">Total</p>
+                <p className="text-lg font-bold">{students.length}</p>
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="py-4 px-5 flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-success-soft"><UserCheck className="h-4 w-4 text-success" /></div>
+              <div>
+                <p className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">Present</p>
+                <p className="text-lg font-bold text-success">{presentCount}</p>
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="py-4 px-5 flex items-center gap-3">
+              <div className="p-2 rounded-xl bg-destructive-soft"><UserX className="h-4 w-4 text-destructive" /></div>
+              <div>
+                <p className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">Absent</p>
+                <p className="text-lg font-bold text-destructive">{absentCount}</p>
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         <div className="space-y-2">
           {students.length === 0 ? (
             <Card>
-              <CardContent className="py-16 text-center text-muted-foreground">
-                <ClipboardCheck className="h-8 w-8 mx-auto mb-2 text-muted-foreground/30" />
-                <p className="text-sm font-medium">No students found</p>
+              <CardContent className="py-20 text-center text-muted-foreground">
+                <ClipboardCheck className="h-10 w-10 mx-auto mb-3 text-muted-foreground/20" />
+                <p className="font-medium">No students found</p>
                 <p className="text-xs mt-1">Add students first to take attendance</p>
               </CardContent>
             </Card>
@@ -150,25 +166,25 @@ export default function TakeAttendance() {
             <div
               key={student.id}
               className={cn(
-                "flex items-center justify-between py-3 px-4 rounded-lg border transition-colors",
+                "flex items-center justify-between py-3.5 px-5 rounded-xl border transition-all duration-200",
                 attendance[student.id] ? "attendance-present" : "attendance-absent"
               )}
             >
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-4">
                 <div className={cn(
-                  "h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold",
-                  attendance[student.id] ? "bg-success/20 text-success" : "bg-destructive/20 text-destructive"
+                  "h-10 w-10 rounded-xl flex items-center justify-center text-sm font-bold transition-colors",
+                  attendance[student.id] ? "bg-success/15 text-success" : "bg-destructive/15 text-destructive"
                 )}>
                   {student.name.charAt(0).toUpperCase()}
                 </div>
                 <div>
-                  <p className="font-medium text-sm">{student.name}</p>
+                  <p className="font-semibold text-sm">{student.name}</p>
                   <p className="text-xs text-muted-foreground">Class {student.class} · Section {student.section}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-4">
                 <span className={cn(
-                  "text-[11px] font-semibold uppercase tracking-wider",
+                  "text-[11px] font-bold uppercase tracking-wider",
                   attendance[student.id] ? "text-success" : "text-destructive"
                 )}>
                   {attendance[student.id] ? "Present" : "Absent"}
@@ -183,10 +199,20 @@ export default function TakeAttendance() {
         </div>
 
         {students.length > 0 && (
-          <div className="sticky bottom-4">
-            <Button onClick={handleSave} disabled={saving} className="w-full sm:w-auto">
-              <Save className="mr-1.5 h-4 w-4" />{saving ? "Saving..." : "Save Attendance"}
-            </Button>
+          <div className="sticky bottom-5">
+            <Card className="border-primary/20 shadow-lg shadow-primary/5">
+              <CardContent className="py-4 px-5 flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="text-sm font-medium">
+                    <span className="text-primary font-bold text-lg">{totalPercent}%</span>
+                    <span className="text-muted-foreground ml-2">attendance rate</span>
+                  </div>
+                </div>
+                <Button onClick={handleSave} disabled={saving} className="shadow-md shadow-primary/20">
+                  <Save className="mr-2 h-4 w-4" />{saving ? "Saving..." : "Save Attendance"}
+                </Button>
+              </CardContent>
+            </Card>
           </div>
         )}
       </div>
